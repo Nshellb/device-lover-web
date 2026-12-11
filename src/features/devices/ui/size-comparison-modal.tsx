@@ -206,6 +206,9 @@ function SizeModal({
               })}
             </div>
           ) : null}
+          <p className="mt-6 text-center text-xs text-zinc-400 dark:text-zinc-500">
+            기기 곡률은 임의의 값으로 실제 기기와 상이할 수 있습니다.
+          </p>
         </div>
       </section>
     </div>,
