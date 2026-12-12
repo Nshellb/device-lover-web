@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 
 import { DeviceSpecificationPage } from "@/features/devices/ui/device-specification-page";
 import { getHome } from "@/server/devices/api";
 import { toDevice } from "@/features/devices/api/adapters";
 
 async function getLatestDevices() {
+  // 빌드 때 미리 만들지 않고 요청 때 렌더링한다. 미리 만들면 `next build`가 API를 불러서, 빌드 환경이
+  // API에 닿아야 하고(CI·Docker 빌드 실패) API보다 먼저 배포할 수 없다. API 응답은 apiFetch의
+  // revalidate(60초)로 캐시되므로 요청마다 API를 부르지는 않는다.
+  await connection();
   const home = await getHome();
   return home.devices.map(toDevice);
 }

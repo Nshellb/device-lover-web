@@ -74,6 +74,7 @@ src/
 브라우저 조회는 TanStack Query로 캐시한다. `shared/api/query-client.tsx`의 `QueryProvider`가 루트 layout을 감싸고, 기기 feature의 `api/queries.ts`가 query key와 조회별 캐시 값(`queryOptions`)을 정한다. 계층별 캐시 값과 관리자 수정 반영 시간은 `device-lover-api/docs/caching.md`에 정리했다.
 
 - 서버 GET: `next.revalidate = 60`.
+- 홈(`/`)은 `connection()`으로 요청 때 렌더링한다. `next build`가 API를 부르지 않게 해서 API 없이 빌드·배포할 수 있게 하기 위해서다. 대가(CDN이 홈 HTML을 캐시하지 않음 등)와 되돌리는 방법은 `device-lover-api/docs/caching.md` 4절.
 - 검색: 300ms debounce 뒤의 정규화한 검색어(`normalizeSearchQuery`)만 query key로 쓴다. 대소문자·연속 공백을 합치고 끝에 붙은 조합 중 한글 자모를 떼므로(`갤ㄹ` → `갤`) 같은 결과를 두 번 요청하지 않는다. 빈 검색어는 인기 목록이다. 새 검색어를 받는 동안 이전 결과를 유지하고, 로딩·오류 표시 방식은 그대로다.
 - 기기 선택: URL이 기준이며 최대 3대, 중복 방지, 다른 카테고리 선택 시 전환, 네 번째 선택 시 마지막 항목 교체 유지.
 - 비교 조회: 카테고리 판별은 API(`/api/v1/comparisons/resolved`)가 한다. 404는 빈 선택으로 캐시하고, 다른 실패는 캐시하지 않는다.
