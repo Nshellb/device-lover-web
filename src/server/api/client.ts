@@ -5,6 +5,13 @@ import "server-only";
 const API_BASE_URL = process.env.API_BASE_URL ?? "http://127.0.0.1:4040";
 const REVALIDATE_SECONDS = 60;
 
+// Every SSR request reaches the API from this server's single IP, so it must
+// not count against the API's per-IP rate limit. The API skips requests whose
+// X-Internal-Key matches its INTERNAL_API_KEY (server-only; never NEXT_PUBLIC_).
+const INTERNAL_HEADERS: Record<string, string> = process.env.INTERNAL_API_KEY
+  ? { "x-internal-key": process.env.INTERNAL_API_KEY }
+  : {};
+
 type ApiErrorEnvelope = {
   error: {
     code: string;
@@ -45,6 +52,7 @@ export async function apiFetch<T>(
   params?: Record<string, string | string[] | undefined>,
 ): Promise<T> {
   const response = await fetch(buildUrl(path, params), {
+    headers: INTERNAL_HEADERS,
     next: { revalidate: REVALIDATE_SECONDS },
   });
 
