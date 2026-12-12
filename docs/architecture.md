@@ -8,7 +8,7 @@
 | TypeScript | strict, noEmit, bundler module resolution; 설치 버전 5.9.3 |
 | Routing | App Router; Pages Router 없음 |
 | Source / alias | 루트의 app/components/lib/data에서 `src/`로 이동, `@/*` → `./src/*` |
-| Routes | `/`, `/[comparison]`, `/test/comp/[variant]`, `/test/ui/glass`, `/api/*` 4개 |
+| Routes | `/`, `/[comparison]`, `/test/comp/[variant]`, `/test/ui/glass` (Route Handler 없음) |
 | UI | Tailwind CSS 4, 자체 React UI; 외부 컴포넌트 라이브러리 없음 |
 | State | URL의 기기 선택, 컴포넌트 로컬 UI 상태, localStorage의 테마 설정 |
 | Query / store | TanStack Query, Zustand, Redux, Recoil 없음 |
@@ -35,14 +35,15 @@ src/
 │   │   └── ui/glass/
 │   └── ...                       # layout, home, error, not-found, CSS
 ├── features/devices/
-│   ├── api/                      # DTO, adapter, same-origin browser 요청
+│   ├── api/                      # DTO, adapter, 브라우저 API 요청
 │   ├── model/                    # 타입, 사양 정의·표시, URL 규칙, 조회 hook
 │   └── ui/                       # 검색, 비교 목록, 사양표와 화면 조합
-├── shared/ui/theme-toggle.tsx
+├── shared/
+│   ├── api/public-api.ts         # 브라우저용 API URL·수집 전송
+│   └── ui/theme-toggle.tsx
 └── server/
     ├── api/client.ts             # 서버 전용 HTTP transport / error
-    ├── devices/                  # backend endpoint, 카테고리 검색 집계
-    └── analytics/route-misses.ts
+    └── devices/api.ts            # 서버 렌더링용 조회(home, 비교 해석)
 ```
 
 | 기존 | 현재 | 이유 |
@@ -64,7 +65,7 @@ src/
 - 사이트 로고는 서버에서 생성해 클라이언트 헤더 조작부에 전달한다. 선택 조회는 헤더에서 한 번 실행해 검색과 비교 목록에 공유한다.
 - 404 설명은 서버에 두고 pathname 표시와 수집 효과만 `NotFoundDetails`로 분리했다.
 - 검색, 선택 목록 전환, 스크롤 처리, 테마, 오류 재시도, 비교 시안은 사용자 상호작용이 있어 Client Component로 유지한다.
-- `server/*`와 route 전용 데이터 loader에는 `import "server-only"`를 적용한다. 브라우저 요청은 `features/devices/api/client.ts`에서 기존 same-origin `/api/*`만 호출한다.
+- `server/*`와 route 전용 데이터 loader에는 `import "server-only"`를 적용한다. 브라우저 요청은 `shared/api/public-api.ts`의 `NEXT_PUBLIC_API_BASE_URL`로 API를 직접 호출한다.
 
 일반 의존성은 `app → features → shared`다. 서버 조합은 기기 DTO를 type-only로 참조할 수 있다. `shared → features/app`, `features → app`, 클라이언트 모듈의 서버 transport import는 허용하지 않는다.
 
@@ -85,11 +86,10 @@ TanStack Query는 추가하지 않았다. 현재 클라이언트 조회는 단�
 
 삭제 여부를 별도로 판단할 미사용 후보:
 
-- `server/devices/api.ts`의 `getDeviceByIdentifier`
 - 시안 fixture의 `getDeviceBySlug`, `searchDevices`, `getDevicesFromSegment` 및 이 함수들만 쓰는 식별자 조회 코드
 - 기기 API의 `ApiCatalogSchemaResponse`와 연결된 catalog/schema DTO
 
-비교 시안 route와 컴포넌트에 중복된 variant 타입·문구는 향후 시안을 수정할 때 route 내부에서 통합할 수 있다. 기능적으로 중복된 검색 DTO 변환과 비교 fallback은 이번에 공통 도메인 adapter와 서버 함수로 통합했다.
+비교 시안 route와 컴포넌트에 중복된 variant 타입·문구는 향후 시안을 수정할 때 route 내부에서 통합할 수 있다. 기능적으로 중복된 검색 DTO 변환은 공통 도메인 adapter로 통합했고, 비교 카테고리 판별(fallback)은 API(`/api/v1/comparisons/resolved`)로 옮겼다.
 
 ## 검증
 

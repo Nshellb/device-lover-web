@@ -1,3 +1,5 @@
+import { publicApiUrl, sendAnalytics } from "@/shared/api/public-api";
+
 import type { DeviceSearchItem } from "../model/device";
 import { toDeviceSearchItem } from "./adapters";
 import type {
@@ -5,20 +7,23 @@ import type {
   ApiComparisonResponse,
   ApiDeviceListResponse,
   ApiDeviceSelectionRequest,
+  ApiPopularDevicesResponse,
 } from "./types";
 
-// Browser requests use the same-origin handlers; the backend has no CORS layer.
+// An empty query shows popular devices; otherwise the API's combined
+// smartphone + camera search.
 export async function searchDevices(
   query: string,
   signal: AbortSignal,
 ): Promise<DeviceSearchItem[]> {
-  const params = new URLSearchParams();
-  if (query) params.set("q", query);
+  const url = query
+    ? publicApiUrl("/api/v1/search", new URLSearchParams({ q: query }))
+    : publicApiUrl("/api/v1/popular-devices");
 
-  const response = await fetch(`/api/devices?${params.toString()}`, { signal });
+  const response = await fetch(url, { signal });
   if (!response.ok) throw new Error("Device search failed");
 
-  const data = (await response.json()) as ApiDeviceListResponse;
+  const data = (await response.json()) as ApiDeviceListResponse | ApiPopularDevicesResponse;
   return data.items.map(toDeviceSearchItem);
 }
 
@@ -29,7 +34,9 @@ export async function resolveSelectedDevices(
   const params = new URLSearchParams();
   for (const identifier of identifiers) params.append("identifiers", identifier);
 
-  const response = await fetch(`/api/comparisons?${params.toString()}`, { signal });
+  const response = await fetch(publicApiUrl("/api/v1/comparisons/resolved", params), {
+    signal,
+  });
   if (!response.ok) return [];
 
   const data = (await response.json()) as
@@ -51,12 +58,5 @@ export async function resolveSelectedDevices(
 }
 
 export function recordDeviceSelection(input: ApiDeviceSelectionRequest): void {
-  void fetch("/api/device-selections", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-    keepalive: true,
-  }).catch(() => {
-    // Analytics must never delay navigation.
-  });
+  sendAnalytics("/api/v1/device-selections", input);
 }

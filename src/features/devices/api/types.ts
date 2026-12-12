@@ -130,11 +130,6 @@ export type ApiDeviceListResponse = {
   pagination: ApiPagination;
 };
 
-export type ApiCameraListResponse = {
-  items: ApiCamera[];
-  pagination: ApiPagination;
-};
-
 export type ApiComparisonResponse = {
   devices: ApiDeviceDetail[];
   canonicalPath: string;

@@ -3,6 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
+import { sendAnalytics } from "@/shared/api/public-api";
+
 function sanitizedReferrer(): string | null {
   if (!document.referrer) return null;
 
@@ -24,18 +26,11 @@ export function NotFoundDetails() {
   const pathname = usePathname();
 
   useEffect(() => {
-    void fetch("/api/route-misses", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        requestedPath: pathname,
-        referrer: sanitizedReferrer(),
-        locale: navigator.language?.slice(0, 35) || null,
-        viewportClass: viewportClass(),
-      }),
-      keepalive: true,
-    }).catch(() => {
-      // Analytics must never prevent the 404 page from working.
+    sendAnalytics("/api/v1/route-misses", {
+      requestedPath: pathname,
+      referrer: sanitizedReferrer(),
+      locale: navigator.language?.slice(0, 35) || null,
+      viewportClass: viewportClass(),
     });
   }, [pathname]);
 

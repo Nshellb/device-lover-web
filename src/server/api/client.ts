@@ -1,7 +1,7 @@
 import "server-only";
 
-// Only server code calls the Rust API directly. Browser requests use the
-// same-origin Route Handlers because the backend has no CORS layer.
+// Server-side rendering calls the Rust API over the internal URL. Browser code
+// uses NEXT_PUBLIC_API_BASE_URL instead (see shared/api/public-api.ts).
 const API_BASE_URL = process.env.API_BASE_URL ?? "http://127.0.0.1:4040";
 const REVALIDATE_SECONDS = 60;
 
@@ -64,21 +64,4 @@ export async function apiFetch<T>(
   }
 
   return response.json() as Promise<T>;
-}
-
-export async function apiPost(
-  path: string,
-  input: unknown,
-  failure: { code: string; message: string },
-): Promise<void> {
-  const response = await fetch(buildUrl(path), {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new ApiRequestError(response.status, failure.code, failure.message);
-  }
 }

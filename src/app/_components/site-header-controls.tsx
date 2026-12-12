@@ -17,7 +17,7 @@ export function SiteHeaderControls({
   brand: ReactNode;
 }) {
   // Resolved once here and passed down, so DeviceSearch and ComparisonListBar
-  // don't each independently call GET /api/comparisons for the same pathname.
+  // don't each independently call GET /api/v1/comparisons/resolved for the same pathname.
   const pathname = usePathname();
   const selectedDevices = useSelectedDevices(pathname, defaultDevices);
 

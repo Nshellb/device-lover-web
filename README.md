@@ -20,7 +20,7 @@ Open [http://localhost:4000](http://localhost:4000) with your browser to see the
 
 검색창을 처음 열면 최근 30일 선택 횟수를 기준으로 인기 스마트폰 5개와 인기 카메라 5개가 번갈아 표시됩니다. 인기 데이터가 부족한 자리는 각 카테고리의 최신 기기로 채웁니다. 검색 결과에서 `기기 보기`나 `비교에 추가`를 선택할 때만 집계하며 입력 중인 검색어는 저장하지 않습니다.
 
-등록되지 않은 기기 경로는 전용 404 화면을 표시하고 `/api/route-misses`를 통해 분석 이벤트를 기록합니다. 원문 경로, 쿼리·프래그먼트를 제거한 유입 경로, 브라우저 언어와 화면 크기 구간만 전송하며 404 화면 표시는 수집 성공 여부에 영향을 받지 않습니다.
+등록되지 않은 기기 경로는 전용 404 화면을 표시하고 API의 `/api/v1/route-misses`로 분석 이벤트를 직접 기록합니다. 원문 경로, 쿼리·프래그먼트를 제거한 유입 경로, 브라우저 언어와 화면 크기 구간만 전송하며 404 화면 표시는 수집 성공 여부에 영향을 받지 않습니다.
 
 You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
 
@@ -43,8 +43,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Architecture
 
-Application code lives under `src/`: routes and route-local components in `app`, the device domain in `features/devices`, domain-independent UI in `shared`, and backend calls in `server`.
+Application code lives under `src/`: routes and route-local components in `app`, the device domain in `features/devices`, domain-independent UI in `shared`, and server-rendering API calls in `server`; the browser-side API helpers live in `shared/api`.
 
 See [the architecture guide](docs/architecture.md) for boundaries, file placement, preserved behavior, and cleanup candidates.
 
-The Rust API defaults to `http://127.0.0.1:4040`; set the server-only `API_BASE_URL` environment variable to override it. Browser requests use the existing `/api/*` Route Handlers. Run `pnpm lint` and `pnpm build` for lint, TypeScript, and production-route verification. There is currently no dedicated test or typecheck script.
+The Rust API defaults to `http://127.0.0.1:4040`; set the server-only `API_BASE_URL` environment variable to override it for server rendering. Browser code calls the API directly at `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:4040`); there is no BFF, so the API must list this site's origin in `CORS_ALLOWED_ORIGINS`. Merging smartphone and camera results (`/api/v1/search`) and resolving which category a comparison URL names (`/api/v1/comparisons/resolved`) are the API's job. Run `pnpm lint` and `pnpm build` for lint, TypeScript, and production-route verification. There is currently no dedicated test or typecheck script.
