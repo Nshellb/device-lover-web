@@ -164,28 +164,3 @@ export type ApiPopularDevicesResponse = {
   windowDays: number;
   cacheTtlSeconds: number;
 };
-
-export type ApiCatalogBrand = {
-  slug: string;
-  name: string;
-};
-
-export type ApiSpecificationRow = {
-  key: string;
-  label: string;
-};
-
-export type ApiSpecificationSection = {
-  key: string;
-  title: string;
-  description: string;
-  rows: ApiSpecificationRow[];
-};
-
-export type ApiCatalogSchemaResponse = {
-  schemaVersion: number;
-  category: string;
-  maxComparisonDevices: number;
-  brands: ApiCatalogBrand[];
-  sections: ApiSpecificationSection[];
-};

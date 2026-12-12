@@ -24,8 +24,9 @@ export const deviceQueryKeys = {
 /**
  * Header search. An empty query lists popular devices (GET /api/v1/popular-devices,
  * aggregated server-side); a query hits GET /api/v1/search.
- * Search results are keyed by the trimmed query: typing back to an earlier
- * query, or reopening the modal, is served from cache for 5 min.
+ * Search results are keyed by the normalized query (normalizeSearchQuery):
+ * typing back to an earlier query, or reopening the modal, is served from
+ * cache for 5 min.
  */
 export function deviceSearchQueryOptions(query: string) {
   return queryOptions({
