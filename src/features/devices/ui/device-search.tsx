@@ -50,11 +50,17 @@ export function DeviceSearch({
   // A fresh query (or reopening the modal) invalidates whatever was
   // highlighted before, so the top result is always what Enter picks by
   // default — same as a browser's address bar or a search engine's
-  // suggestion list.
-  useEffect(() => {
-    if (!isOpen) return;
+  // suggestion list. Reset in the handlers that open the modal or change the
+  // query rather than in an effect, which would render twice.
+  function openSearch() {
+    setIsOpen(true);
     setHighlightedIndex(0);
-  }, [isOpen, query]);
+  }
+
+  function changeQuery(value: string) {
+    setQuery(value);
+    setHighlightedIndex(0);
+  }
 
   useEffect(() => {
     const item = resultsListRef.current?.children[highlightedIndex];
@@ -126,7 +132,7 @@ export function DeviceSearch({
     <>
       <button
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={openSearch}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         className="inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 bg-white px-2.5 text-sm font-medium text-zinc-600 transition-colors hover:border-brand/40 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-blue-300"
@@ -188,7 +194,7 @@ export function DeviceSearch({
                     : undefined
                 }
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => changeQuery(event.target.value)}
                 onKeyDown={handleQueryKeyDown}
                 placeholder="기기명 또는 모델 번호 검색"
                 className="min-w-0 flex-1 bg-transparent py-1.5 text-base text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50"
