@@ -8,7 +8,7 @@
 | TypeScript | strict, noEmit, bundler module resolution; 설치 버전 5.9.3 |
 | Routing | App Router; Pages Router 없음 |
 | Source / alias | 루트의 app/components/lib/data에서 `src/`로 이동, `@/*` → `./src/*` |
-| Routes | `/`, `/[comparison]`, `/test/comp/[variant]`, `/test/ui/glass` (Route Handler 없음) |
+| Routes | `/`, `/[comparison]`. 시안 `/test/comp/[variant]`, `/test/logo`, `/test/ui/glass`는 개발 서버에서만 열린다(`app/test/layout.tsx`, 운영 빌드는 404). Route Handler 없음 |
 | UI | Tailwind CSS 4, 자체 React UI; 외부 컴포넌트 라이브러리 없음 |
 | State | URL의 기기 선택, 컴포넌트 로컬 UI 상태, localStorage의 테마 설정 |
 | Query / store | TanStack Query, Zustand, Redux, Recoil 없음 |

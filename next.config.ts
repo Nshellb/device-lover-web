@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // 응답에 X-Powered-By: Next.js를 싣지 않는다.
+  poweredByHeader: false,
   allowedDevOrigins: ["127.0.0.1"],
   reactStrictMode: false,
   images: {
