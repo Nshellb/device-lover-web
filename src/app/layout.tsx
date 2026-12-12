@@ -5,6 +5,7 @@ import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
 import { ScrollAwareHeader } from "./_components/scroll-aware-header";
 
+import { QueryProvider } from "@/shared/api/query-client";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/shared/seo/site";
 
 import "./globals.css";
@@ -60,11 +61,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
       </head>
       <body className="flex min-h-full flex-col font-sans">
-        <ScrollAwareHeader>
-          <SiteHeader />
-        </ScrollAwareHeader>
-        {children}
-        <SiteFooter />
+        <QueryProvider>
+          <ScrollAwareHeader>
+            <SiteHeader />
+          </ScrollAwareHeader>
+          {children}
+          <SiteFooter />
+        </QueryProvider>
       </body>
     </html>
   );

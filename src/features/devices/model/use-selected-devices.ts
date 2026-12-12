@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
-import { resolveSelectedDevices } from "../api/client";
+import { resolvedComparisonQueryOptions } from "../api/queries";
 import { parseIdentifiersFromPathname } from "./comparison-path";
 import type { DeviceSearchItem } from "./device";
+
+const NONE: DeviceSearchItem[] = [];
 
 /** Resolve URL selections once in the header and share them with its controls. */
 export function useSelectedDevices(
@@ -12,31 +14,14 @@ export function useSelectedDevices(
   defaultDevices: DeviceSearchItem[],
 ): DeviceSearchItem[] {
   const identifiers = parseIdentifiersFromPathname(pathname);
-  const identifiersKey = JSON.stringify(identifiers);
-  const [resolved, setResolved] = useState<{
-    key: string;
-    devices: DeviceSearchItem[];
-  }>({ key: "", devices: [] });
-
-  useEffect(() => {
-    const currentIdentifiers = JSON.parse(identifiersKey) as string[] | null;
-    if (!currentIdentifiers?.length) return;
-
-    const controller = new AbortController();
-
-    resolveSelectedDevices(currentIdentifiers, controller.signal)
-      .then((devices) => setResolved({ key: identifiersKey, devices }))
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError")
-          return;
-        setResolved({ key: identifiersKey, devices: [] });
-      });
-
-    return () => controller.abort();
-  }, [identifiersKey]);
+  const resolved = useQuery({
+    ...resolvedComparisonQueryOptions(identifiers ?? []),
+    enabled: Boolean(identifiers?.length),
+  });
 
   if (!identifiers) return defaultDevices;
-  if (identifiers.length === 0) return [];
+  if (identifiers.length === 0) return NONE;
 
-  return resolved.key === identifiersKey ? resolved.devices : [];
+  // Loading or failed: nothing selected yet (same as before the cache).
+  return resolved.data ?? NONE;
 }

@@ -1,4 +1,4 @@
-import { publicApiUrl, sendAnalytics } from "@/shared/api/public-api";
+import { PublicApiError, publicApiUrl, sendAnalytics } from "@/shared/api/public-api";
 
 import type { DeviceSearchItem } from "../model/device";
 import { toDeviceSearchItem } from "./adapters";
@@ -21,7 +21,7 @@ export async function searchDevices(
     : publicApiUrl("/api/v1/popular-devices");
 
   const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error("Device search failed");
+  if (!response.ok) throw new PublicApiError(response.status, "Device search failed");
 
   const data = (await response.json()) as ApiDeviceListResponse | ApiPopularDevicesResponse;
   return data.items.map(toDeviceSearchItem);
@@ -37,7 +37,10 @@ export async function resolveSelectedDevices(
   const response = await fetch(publicApiUrl("/api/v1/comparisons/resolved", params), {
     signal,
   });
-  if (!response.ok) return [];
+  // 404 = the identifiers don't resolve to one category: a stable answer worth
+  // caching as "nothing selected". Anything else is a failure (not cached).
+  if (response.status === 404) return [];
+  if (!response.ok) throw new PublicApiError(response.status, "Comparison lookup failed");
 
   const data = (await response.json()) as
     | ApiComparisonResponse

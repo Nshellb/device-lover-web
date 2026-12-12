@@ -8,6 +8,17 @@ export function publicApiUrl(path: string, params?: URLSearchParams): string {
   return url.toString();
 }
 
+// Non-OK response from the public API. Query retry decisions read `status`.
+export class PublicApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "PublicApiError";
+  }
+}
+
 // Fire-and-forget analytics POST that survives navigation (keepalive).
 export function sendAnalytics(path: string, body: unknown): void {
   void fetch(publicApiUrl(path), {
