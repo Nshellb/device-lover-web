@@ -71,14 +71,14 @@ src/
 
 ## 조회와 상태의 역할
 
-TanStack Query는 추가하지 않았다. 현재 클라이언트 조회는 단일 검색 모달과 URL 기반 선택 해석이며, polling·infinite query·낙관적 갱신·여러 화면 사이의 캐시 동기화 요구가 없다. 도메인 hook 두 개로 기존 동작을 유지할 수 있다. 향후 해당 요구가 생기면 기기 feature에 query key와 query/mutation을 도입하고 provider 범위를 필요한 트리로 제한한다.
+브라우저 조회는 TanStack Query로 캐시한다. `shared/api/query-client.tsx`의 `QueryProvider`가 루트 layout을 감싸고, 기기 feature의 `api/queries.ts`가 query key와 조회별 캐시 값(`queryOptions`)을 정한다. 계층별 캐시 값과 관리자 수정 반영 시간은 `device-lover-api/docs/caching.md`에 정리했다.
 
-- 서버 GET: 기존 `next.revalidate = 60` 유지.
-- 서버 통계 POST: `cache: "no-store"` 유지.
-- 검색: 250ms debounce, 닫기·검색어 변경 시 abort, 재오픈 시 조회, 로딩 중 기존 결과와 오류 표시 방식 유지.
+- 서버 GET: `next.revalidate = 60`.
+- 검색: 250ms debounce 뒤의 검색어(trim)만 query key로 쓴다. 빈 검색어는 인기 목록이다. 새 검색어를 받는 동안 이전 결과를 유지하고, 로딩·오류 표시 방식은 그대로다.
 - 기기 선택: URL이 기준이며 최대 3대, 중복 방지, 다른 카테고리 선택 시 전환, 네 번째 선택 시 마지막 항목 교체 유지.
-- 비교 조회: 스마트폰 404일 때만 카메라 fallback. 다른 오류의 상태·응답 계약 유지.
-- 통계: browser `keepalive`, 실패가 탐색과 404 화면을 막지 않는 동작 유지.
+- 비교 조회: 카테고리 판별은 API(`/api/v1/comparisons/resolved`)가 한다. 404는 빈 선택으로 캐시하고, 다른 실패는 캐시하지 않는다.
+- 재시도: 네트워크 오류·5xx만 1회, 4xx는 재시도하지 않는다. 창 포커스 때 다시 요청하지 않는다.
+- 통계(선택 기록·404 경로): browser `keepalive` 단발 POST로, 쿼리 캐시를 쓰지 않는다. 실패가 탐색과 404 화면을 막지 않는다.
 
 ## 유지한 구조와 개선 후보
 

@@ -7,6 +7,10 @@ import { resolveSelectedDevices, searchDevices } from "./client";
 // result around after the search modal / comparison bar unmounts so reopening
 // it is instant. Analytics POSTs (selections, route misses) are fire-and-forget
 // and don't go through the query cache.
+//
+// staleTime stacks on top of the API's HTTP cache (Cache-Control, CDN), so it
+// is capped at 5 min to keep "admin edit → visible here" bounded. The full
+// layer-by-layer policy lives in device-lover-api/docs/caching.md.
 const MINUTE = 60 * 1000;
 
 export const deviceQueryKeys = {
@@ -19,7 +23,7 @@ export const deviceQueryKeys = {
 
 /**
  * Header search. An empty query lists popular devices (GET /api/v1/popular-devices,
- * aggregated server-side, so 10 min is plenty); a query hits GET /api/v1/search.
+ * aggregated server-side); a query hits GET /api/v1/search.
  * Search results are keyed by the trimmed query: typing back to an earlier
  * query, or reopening the modal, is served from cache for 5 min.
  */
@@ -27,7 +31,7 @@ export function deviceSearchQueryOptions(query: string) {
   return queryOptions({
     queryKey: deviceQueryKeys.search(query),
     queryFn: ({ signal }) => searchDevices(query, signal),
-    staleTime: (query ? 5 : 10) * MINUTE,
+    staleTime: 5 * MINUTE,
     gcTime: (query ? 10 : 30) * MINUTE,
   });
 }
@@ -35,13 +39,13 @@ export function deviceSearchQueryOptions(query: string) {
 /**
  * Devices named in a comparison URL (GET /api/v1/comparisons/resolved). Order
  * is part of the key because it is part of the URL. Device specs rarely change,
- * so moving back and forth between comparisons doesn't refetch for 10 min.
+ * so moving back and forth between comparisons doesn't refetch for 5 min.
  */
 export function resolvedComparisonQueryOptions(identifiers: string[]) {
   return queryOptions({
     queryKey: deviceQueryKeys.resolvedComparison(identifiers),
     queryFn: ({ signal }) => resolveSelectedDevices(identifiers, signal),
-    staleTime: 10 * MINUTE,
+    staleTime: 5 * MINUTE,
     gcTime: 30 * MINUTE,
   });
 }
